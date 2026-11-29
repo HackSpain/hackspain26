@@ -42,9 +42,6 @@ export function legacyParticipationStatus(args: {
   if (args.staffWithoutSignup) {
     return "accepted";
   }
-  if (args.hasSignup) {
-    return "applied";
-  }
   return "applied";
 }
 

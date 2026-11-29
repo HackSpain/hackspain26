@@ -44,18 +44,13 @@ export function dashboardHome(
 }
 
 function statusDestination(me: AuthMe): string | null {
-  if (!me.admin) {
-    if (!me.isRegistered) {
-      return "/unregistered";
-    }
-    if (!me.accepted) {
-      return "/pending";
-    }
-    if (!me.onboardingComplete) {
-      return "/onboarding";
-    }
+  if (!me.isRegistered) {
+    return "/unregistered";
   }
-  if (!me.profileComplete) {
+  if (!me.accepted) {
+    return "/pending";
+  }
+  if (!me.onboardingComplete || !me.profileComplete) {
     return "/onboarding";
   }
   return null;
@@ -82,12 +77,12 @@ export function route(me: AuthMe, path: string): string | null {
     if (path === "/login") {
       return "/";
     }
-    if (path === "/onboarding" && me.profileComplete) {
-      const detailsDue = me.accepted && !me.onboardingComplete;
-      if (!detailsDue) {
-        return "/";
-      }
-      return null;
+    if (
+      path === "/onboarding" &&
+      me.profileComplete &&
+      (!me.accepted || me.onboardingComplete)
+    ) {
+      return "/";
     }
     if (path === "/pending" || path === "/unregistered") {
       return "/";

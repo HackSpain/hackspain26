@@ -56,6 +56,7 @@ import {
   peopleFiltersFrom,
   writePeopleFilter,
 } from "@/lib/people-url";
+import type { PeopleFilters } from "@/lib/people-url";
 import {
   attendanceLabel,
   cn,
@@ -95,6 +96,18 @@ function rowRef(row: ParticipantRow): ParticipantRef | null {
 
 function rowKey(row: ParticipantRow) {
   return `${row.signupId ?? ""}-${row.userId ?? ""}`;
+}
+
+function roleQuery(
+  role: PeopleFilters["role"]
+): Id<"userTypes"> | "none" | undefined {
+  if (role === "all") {
+    return undefined;
+  }
+  if (role === "none") {
+    return "none";
+  }
+  return role as Id<"userTypes">;
 }
 
 function refFromParams(params: URLSearchParams): ParticipantRef | null {
@@ -218,12 +231,7 @@ export function AdminCrm() {
           pageSize: PAGE_SIZE,
           search: filters.q || undefined,
           status: filters.status === "all" ? undefined : filters.status,
-          userType:
-            filters.role === "all"
-              ? undefined
-              : filters.role === "none"
-                ? "none"
-                : (filters.role as Id<"userTypes">),
+          userType: roleQuery(filters.role),
         }
   );
   const { data, refreshing } = useKeptQuery(result);

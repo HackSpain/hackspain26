@@ -161,8 +161,10 @@ function CalendarForm({
   );
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const scheduled =
-    current.eventStartsAt !== undefined && current.eventEndsAt !== undefined;
+  const eventRange =
+    current.eventStartsAt !== undefined && current.eventEndsAt !== undefined
+      ? { ends: current.eventEndsAt, starts: current.eventStartsAt }
+      : null;
 
   async function persist(next: Parameters<typeof save>[0]) {
     if (pending) {
@@ -268,12 +270,10 @@ function CalendarForm({
             >
               {PHASE_LABEL[current.eventPhase]}
             </Badge>
-            {scheduled &&
-            current.eventStartsAt !== undefined &&
-            current.eventEndsAt !== undefined ? (
+            {eventRange ? (
               <span className="font-sans text-xs font-medium normal-case text-hs-brown">
-                {formatEventDate(current.eventStartsAt)} –{" "}
-                {formatEventDate(current.eventEndsAt)}
+                {formatEventDate(eventRange.starts)} –{" "}
+                {formatEventDate(eventRange.ends)}
               </span>
             ) : null}
           </CardTitle>
