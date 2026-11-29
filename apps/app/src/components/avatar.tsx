@@ -1,5 +1,9 @@
 import { CircleUserRound } from "lucide-react";
-import { cn } from "@/lib/utils";
+import {
+  Avatar as AvatarRoot,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 
 export function initialsOf(name: string | null | undefined): string {
   return (
@@ -15,7 +19,7 @@ export function initialsOf(name: string | null | undefined): string {
 
 /**
  * Profile picture with an initials fallback. `src` is either our own
- * /api/files path or the GitHub avatar URL, so a plain img is enough.
+ * /api/files path or the GitHub avatar URL.
  */
 export function Avatar({
   name,
@@ -30,29 +34,24 @@ export function Avatar({
 }) {
   const initials = initialsOf(name);
   return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden border-3 border-hs-ink bg-hs-gold font-bungee text-hs-ink",
-        className
-      )}
-      aria-hidden
-    >
+    <AvatarRoot className={className} aria-hidden>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <AvatarImage
           src={src}
           alt=""
           width={40}
           height={40}
           loading="lazy"
           decoding="async"
-          className="size-full object-cover"
         />
-      ) : initials ? (
-        <span className={textClassName}>{initials}</span>
-      ) : (
-        <CircleUserRound className="size-1/2" />
-      )}
-    </span>
+      ) : null}
+      <AvatarFallback>
+        {initials ? (
+          <span className={textClassName}>{initials}</span>
+        ) : (
+          <CircleUserRound className="size-1/2" />
+        )}
+      </AvatarFallback>
+    </AvatarRoot>
   );
 }

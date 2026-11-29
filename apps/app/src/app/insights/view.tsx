@@ -17,11 +17,11 @@ import {
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Tabs } from "radix-ui";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Panel } from "./panel";
 import { EventInsights, LiveTechnologyStacks } from "./event-insights";
 import {
@@ -106,29 +106,24 @@ function MetricSwitch({
   label: string;
 }) {
   return (
-    <div
-      className="inline-flex border border-hs-ink/25 p-0.5"
-      role="group"
-      aria-label={label}
+    <Tabs
+      value={value}
+      onValueChange={(next) => {
+        const metric = metrics.find((item) => item.id === next);
+        if (metric) {
+          onChange(metric.id);
+        }
+      }}
     >
-      {metrics.map(({ id, label: metricLabel, icon: Icon }) => (
-        <button
-          type="button"
-          key={id}
-          aria-pressed={value === id}
-          onClick={() => onChange(id)}
-          className={cn(
-            "flex min-h-11 items-center sm:min-h-10 gap-1.5 px-2.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-hs-navy",
-            value === id
-              ? "bg-hs-ink text-hs-paper"
-              : "text-hs-brown hover:bg-hs-sand"
-          )}
-        >
-          <Icon className="size-4" aria-hidden />
-          {metricLabel}
-        </button>
-      ))}
-    </div>
+      <TabsList aria-label={label}>
+        {metrics.map(({ id, label: metricLabel, icon: Icon }) => (
+          <TabsTrigger key={id} value={id}>
+            <Icon aria-hidden />
+            {metricLabel}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }
 
@@ -207,17 +202,26 @@ function HarnessUsage({
       title="Uso de harnesses"
       eyebrow="Cuota por harness"
       action={
-        <select
-          aria-label="Métrica de uso de harnesses"
+        <Select
           value={metric}
-          onChange={(event) =>
-            setMetric(event.target.value === "sessions" ? "sessions" : "tokens")
-          }
-          className="min-h-11 max-w-full sm:min-h-10 border border-hs-ink/25 bg-hs-paper px-2 text-xs"
+          onValueChange={(value) => {
+            if (value === "sessions" || value === "tokens") {
+              setMetric(value);
+            }
+          }}
         >
-          <option value="tokens">Tokens</option>
-          <option value="sessions">Sesiones</option>
-        </select>
+          <SelectTrigger
+            aria-label="Métrica de uso de harnesses"
+            size="xs"
+            className="w-auto min-h-11 sm:min-h-10"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="tokens">Tokens</SelectItem>
+            <SelectItem value="sessions">Sesiones</SelectItem>
+          </SelectContent>
+        </Select>
       }
     >
       <div className="flex flex-col items-center justify-between gap-4 min-[400px]:flex-row">
@@ -748,29 +752,28 @@ export function InsightsView() {
           </p>
         </section>
 
-        <Tabs.Root
+        <Tabs
           value={activeTab}
           onValueChange={changeTab}
           ref={tabsRef}
-          className="scroll-mt-4 space-y-5"
+          className="scroll-mt-4"
         >
           <div className="flex flex-col justify-between gap-3 border-b border-hs-ink/20 pb-4 lg:flex-row lg:items-center">
-            <Tabs.List
+            <TabsList
               aria-label="Secciones de insights"
-              className="grid grid-cols-3 gap-1 border border-hs-ink/15 bg-hs-sand/40 p-1 sm:inline-flex"
+              className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit"
             >
               {NAV.map(({ id, label, icon: Icon }) => (
-                <Tabs.Trigger
+                <TabsTrigger
                   key={id}
                   value={id}
                   ref={id === "leaderboard" ? leaderboardTabRef : undefined}
-                  className="flex min-h-11 items-center justify-center gap-2 px-3 text-xs font-semibold text-hs-brown outline-none hover:bg-hs-sand focus-visible:ring-2 focus-visible:ring-hs-navy data-[state=active]:bg-hs-ink data-[state=active]:text-hs-paper"
                 >
-                  <Icon className="hidden size-4 sm:block" aria-hidden />
+                  <Icon className="hidden sm:block" aria-hidden />
                   {label}
-                </Tabs.Trigger>
+                </TabsTrigger>
               ))}
-            </Tabs.List>
+            </TabsList>
             <div className="flex flex-col gap-2 sm:flex-row">
               {activeTab === "overview" || activeTab === "leaderboard" ? (
                 <Select
@@ -801,10 +804,7 @@ export function InsightsView() {
             </div>
           </div>
 
-          <Tabs.Content
-            value="overview"
-            className="space-y-5 outline-none focus-visible:ring-2 focus-visible:ring-hs-navy"
-          >
+          <TabsContent value="overview" className="space-y-5">
             <section
               aria-label="Resumen del evento"
               className="grid scroll-mt-6 gap-3 sm:grid-cols-2 lg:grid-cols-4"
@@ -883,12 +883,12 @@ export function InsightsView() {
                 <HarnessUsage rows={tools} onExplore={exploreHarness} />
               </div>
             </div>
-          </Tabs.Content>
+          </TabsContent>
 
-          <Tabs.Content
+          <TabsContent
             value="leaderboard"
             forceMount
-            className="outline-none focus-visible:ring-2 focus-visible:ring-hs-navy data-[state=inactive]:hidden"
+            className="data-[state=inactive]:hidden"
           >
             <Leaderboard
               teams={teams}
@@ -897,19 +897,16 @@ export function InsightsView() {
               setHarness={setHarness}
               onSelect={openTeam}
             />
-          </Tabs.Content>
+          </TabsContent>
 
-          <Tabs.Content
-            value="evolution"
-            className="outline-none focus-visible:ring-2 focus-visible:ring-hs-navy"
-          >
+          <TabsContent value="evolution">
             <EventInsights
               samples={eventSamples}
               teams={eventTeams}
               timeline={timeline}
             />
-          </Tabs.Content>
-        </Tabs.Root>
+          </TabsContent>
+        </Tabs>
 
         <footer className="border-t border-hs-ink/20 pt-5 text-xs leading-relaxed text-pretty text-hs-brown">
           {INSIGHTS_FOOTER[live.status]}

@@ -1,10 +1,14 @@
 "use client";
 
 import { Check, ChevronDown, X } from "lucide-react";
-import { Popover } from "radix-ui";
 import { useEffect, useId, useRef, useState } from "react";
 import type { OptionGroup } from "@convex/lib/directoryOptions";
 import { fold } from "@convex/lib/directoryOptions";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 type Row = { group: string; value: string };
@@ -81,11 +85,11 @@ export function TagPicker({
   }
 
   return (
-    <Popover.Root
+    <Popover
       open={open}
       onOpenChange={(next) => (next ? setOpen(true) : close())}
     >
-      <Popover.Anchor asChild>
+      <PopoverAnchor asChild>
         <div
           role="presentation"
           className={cn(
@@ -206,87 +210,85 @@ export function TagPicker({
             />
           </button>
         </div>
-      </Popover.Anchor>
-      <Popover.Portal>
-        <Popover.Content
-          id={listId}
-          role="listbox"
-          aria-multiselectable
-          align="start"
-          sideOffset={4}
-          collisionPadding={8}
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => event.preventDefault()}
-          className="z-50 max-h-72 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) overflow-y-auto border border-hs-ink/20 bg-hs-paper p-1 text-hs-ink motion-safe:duration-150 motion-safe:ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95"
-        >
-          {rows.length === 0 ? (
-            <p className="px-2 py-2 text-sm text-hs-brown">
-              Nada con “{query.trim()}”.
-            </p>
-          ) : (
-            rows.map((row, index) => {
-              const selected = value.includes(row.value);
-              const blocked = full && !selected;
-              const header = showGroups && rows[index - 1]?.group !== row.group;
-              return (
-                <div key={`${row.group}:${row.value}`}>
-                  {header ? (
-                    <p
-                      className={cn(
-                        "px-2 pt-2 pb-1 font-bungee text-3xs tracking-wide text-hs-brown",
-                        index > 0 && "mt-1 border-t border-hs-ink/10"
-                      )}
-                    >
-                      {row.group}
-                    </p>
-                  ) : null}
-                  <div
-                    id={`${listId}-${index}`}
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={selected}
-                    aria-disabled={blocked || undefined}
-                    data-active={index === activeIndex ? "" : undefined}
+      </PopoverAnchor>
+      <PopoverContent
+        id={listId}
+        role="listbox"
+        aria-multiselectable
+        align="start"
+        sideOffset={4}
+        collisionPadding={8}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+        className="max-h-72 w-(--radix-popover-trigger-width)"
+      >
+        {rows.length === 0 ? (
+          <p className="px-2 py-2 text-sm text-hs-brown">
+            Nada con “{query.trim()}”.
+          </p>
+        ) : (
+          rows.map((row, index) => {
+            const selected = value.includes(row.value);
+            const blocked = full && !selected;
+            const header = showGroups && rows[index - 1]?.group !== row.group;
+            return (
+              <div key={`${row.group}:${row.value}`}>
+                {header ? (
+                  <p
                     className={cn(
-                      "flex min-h-9 cursor-default items-center gap-2.5 px-2 py-1.5 text-sm select-none data-active:bg-hs-sand",
-                      blocked && "opacity-40"
+                      "px-2 pt-2 pb-1 font-bungee text-3xs tracking-wide text-hs-brown",
+                      index > 0 && "mt-1 border-t border-hs-ink/10"
                     )}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onMouseMove={() => setActive(index)}
-                    onClick={() => toggle(row.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        toggle(row.value);
-                      }
-                    }}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "flex size-4 shrink-0 items-center justify-center border-2 border-hs-ink/40 bg-hs-paper",
-                        selected && "border-hs-ink bg-hs-gold"
-                      )}
-                    >
-                      {selected ? (
-                        <Check className="size-3" strokeWidth={3} />
-                      ) : null}
-                    </span>
-                    <span className={cn(selected && "font-semibold")}>
-                      {row.value}
-                    </span>
-                  </div>
+                    {row.group}
+                  </p>
+                ) : null}
+                <div
+                  id={`${listId}-${index}`}
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={selected}
+                  aria-disabled={blocked || undefined}
+                  data-active={index === activeIndex ? "" : undefined}
+                  className={cn(
+                    "flex min-h-9 cursor-default items-center gap-2.5 px-2 py-1.5 text-sm select-none data-active:bg-hs-sand",
+                    blocked && "opacity-40"
+                  )}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseMove={() => setActive(index)}
+                  onClick={() => toggle(row.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      toggle(row.value);
+                    }
+                  }}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex size-4 shrink-0 items-center justify-center border-2 border-hs-ink/40 bg-hs-paper",
+                      selected && "border-hs-ink bg-hs-gold"
+                    )}
+                  >
+                    {selected ? (
+                      <Check className="size-3" strokeWidth={3} />
+                    ) : null}
+                  </span>
+                  <span className={cn(selected && "font-semibold")}>
+                    {row.value}
+                  </span>
                 </div>
-              );
-            })
-          )}
-          {full ? (
-            <p className="sticky bottom-0 border-t border-hs-ink/10 bg-hs-paper px-2 py-1.5 text-xs text-hs-brown">
-              Máximo {max}. Quita una para añadir otra.
-            </p>
-          ) : null}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+              </div>
+            );
+          })
+        )}
+        {full ? (
+          <p className="sticky bottom-0 border-t border-hs-ink/10 bg-hs-paper px-2 py-1.5 text-xs text-hs-brown">
+            Máximo {max}. Quita una para añadir otra.
+          </p>
+        ) : null}
+      </PopoverContent>
+    </Popover>
   );
 }

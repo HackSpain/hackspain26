@@ -2,8 +2,7 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { MessageSquare, SmilePlus, Trash2 } from "lucide-react";
-import { Popover } from "radix-ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
@@ -18,6 +17,12 @@ import { Avatar } from "@/components/avatar";
 import { MentionText, MentionTextarea } from "@/components/mention-textarea";
 import { errorMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** A wider pick below the suggested row. Anything else goes through the text field. */
@@ -68,6 +73,7 @@ const PILL =
   "inline-flex h-8 min-w-11 items-center justify-center gap-1.5 border-2 px-2 text-sm tabular-nums outline-none motion-safe:transition-surface motion-safe:duration-press motion-safe:ease-out focus-visible:border-hs-navy active:scale-[0.96]";
 
 function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) {
+  const customId = useId();
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState("");
 
@@ -88,8 +94,8 @@ function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) {
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
         <button
           type="button"
           aria-label="Añadir reacción"
@@ -100,70 +106,72 @@ function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) {
         >
           <SmilePlus className="size-4" aria-hidden />
         </button>
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={6}
-          collisionPadding={12}
-          className="z-50 w-[19rem] max-w-[calc(100vw-1.5rem)] origin-(--radix-popover-content-transform-origin) border-3 border-hs-ink bg-hs-paper p-3 shadow-hard hs-enter"
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        sideOffset={6}
+        collisionPadding={12}
+        className="w-[19rem] max-w-[calc(100vw-1.5rem)] p-3"
+      >
+        <div
+          className="grid grid-cols-8 gap-1"
+          role="group"
+          aria-label="Reacciones sugeridas"
         >
-          <div
-            className="grid grid-cols-8 gap-1"
-            role="group"
-            aria-label="Reacciones sugeridas"
+          {SUGGESTED_REACTIONS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => pick(emoji)}
+              aria-label={`Reaccionar con ${emoji}`}
+              className="flex aspect-square items-center justify-center bg-hs-gold/40 text-xl outline-none focus-visible:ring-2 focus-visible:ring-hs-navy active:scale-[0.92] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-hs-gold"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+        <div
+          className="mt-2 grid max-h-36 grid-cols-8 gap-1 overflow-y-auto border-t-2 border-hs-ink/15 pt-2"
+          role="group"
+          aria-label="Más reacciones"
+        >
+          {MORE_REACTIONS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => pick(emoji)}
+              aria-label={`Reaccionar con ${emoji}`}
+              className="flex aspect-square items-center justify-center text-xl outline-none focus-visible:ring-2 focus-visible:ring-hs-navy active:scale-[0.92] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-hs-sand"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+        <form
+          onSubmit={submitCustom}
+          className="mt-2 flex items-center gap-2 border-t-2 border-hs-ink/15 pt-2"
+        >
+          <label
+            htmlFor={customId}
+            className="min-w-0 flex-1 text-xs font-medium text-hs-brown"
           >
-            {SUGGESTED_REACTIONS.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => pick(emoji)}
-                aria-label={`Reaccionar con ${emoji}`}
-                className="flex aspect-square items-center justify-center bg-hs-gold/40 text-xl outline-none focus-visible:ring-2 focus-visible:ring-hs-navy active:scale-[0.92] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-hs-gold"
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-          <div
-            className="mt-2 grid max-h-36 grid-cols-8 gap-1 overflow-y-auto border-t-2 border-hs-ink/15 pt-2"
-            role="group"
-            aria-label="Más reacciones"
-          >
-            {MORE_REACTIONS.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => pick(emoji)}
-                aria-label={`Reaccionar con ${emoji}`}
-                className="flex aspect-square items-center justify-center text-xl outline-none focus-visible:ring-2 focus-visible:ring-hs-navy active:scale-[0.92] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-hs-sand"
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-          <form
-            onSubmit={submitCustom}
-            className="mt-2 flex items-center gap-2 border-t-2 border-hs-ink/15 pt-2"
-          >
-            <label className="min-w-0 flex-1 text-xs font-medium text-hs-brown">
-              Cualquier otro emoji
-              <input
-                value={custom}
-                onChange={(event) => setCustom(event.target.value)}
-                inputMode="text"
-                autoComplete="off"
-                placeholder="Pega o escribe uno"
-                className="mt-1 block h-9 w-full border-2 border-hs-ink/25 bg-hs-paper px-2 text-base text-hs-ink outline-none placeholder:text-hs-ink/40 focus-visible:border-hs-navy"
-              />
-            </label>
-            <Button type="submit" size="sm" className="mt-5 h-9 shrink-0">
-              Reaccionar
-            </Button>
-          </form>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+            Cualquier otro emoji
+            <Input
+              id={customId}
+              value={custom}
+              onChange={(event) => setCustom(event.target.value)}
+              inputMode="text"
+              autoComplete="off"
+              placeholder="Pega o escribe uno"
+              className="mt-1"
+            />
+          </label>
+          <Button type="submit" size="sm" className="mt-5 h-9 shrink-0">
+            Reaccionar
+          </Button>
+        </form>
+      </PopoverContent>
+    </Popover>
   );
 }
 
