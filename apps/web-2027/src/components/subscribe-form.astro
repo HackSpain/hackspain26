@@ -1,0 +1,222 @@
+---
+interface Props {
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<form class="console" data-subscribe data-panel>
+  <slot />
+  <label class="readout" for={id}>{label}</label>
+  <div class="controls">
+    <input
+      id={id}
+      name="email"
+      type="email"
+      autocomplete="email"
+      autocapitalize="none"
+      spellcheck="false"
+      placeholder="tu@email.com"
+      aria-describedby="subscribe-alert"
+      required
+    >
+    <button type="submit">Avísame</button>
+  </div>
+  <div class="gauge" aria-hidden="true"></div>
+  <p class="status" role="status" tabindex="-1"></p>
+</form>
+
+<script>
+  import "../scripts/subscribe";
+</script>
+
+<style>
+  .console {
+    --line: #f6e58d;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+    background: #08080cf0;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    box-shadow:
+      0 0 14px #f6e58d40,
+      inset 0 0 18px #f6e58d1a;
+  }
+  label {
+    text-wrap: balance;
+  }
+
+  .controls {
+    display: flex;
+    gap: 0.625rem;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 3.5rem;
+    padding: 0 0.9rem 0.15rem;
+    font:
+      1.75rem / 1 var(--font-pixel),
+      monospace;
+    color: var(--teal);
+    letter-spacing: 0.02em;
+    caret-color: var(--teal);
+    caret-shape: block;
+    background: repeating-linear-gradient(#0000 0 3px, #ffffff08 3px 4px), #000;
+    border: 2px solid #8b8353;
+    border-radius: 7px;
+    /* Invisible, except in forced colours where the glow is dropped. */
+    outline: 2px solid transparent;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  input::placeholder {
+    color: #a39a6c;
+    opacity: 1;
+  }
+  input:focus {
+    border-color: var(--teal);
+    box-shadow:
+      0 0 14px #00ecd466,
+      inset 0 0 12px #00ecd42e;
+  }
+  input[aria-invalid="true"] {
+    border-color: #ff5a45;
+  }
+  /* Autofill would otherwise repaint the screen in the browser's own colours. */
+  input:autofill {
+    -webkit-text-fill-color: var(--teal);
+    box-shadow: inset 0 0 0 4rem #04100f;
+  }
+
+  /* The trailer's sun as a key: slits open below the word and close as it rises. */
+  button {
+    --sun-low: #ee3a32;
+    flex: none;
+    height: 3.5rem;
+    padding: 0 1.25rem 0.85rem;
+    font:
+      1.875rem / 1 var(--font-pixel),
+      monospace;
+    color: #1a0610;
+    text-transform: uppercase;
+    cursor: pointer;
+    background-color: var(--sun-low);
+    background-image:
+      linear-gradient(
+        #0000 66%,
+        #08080c 66% 69%,
+        #0000 69% 76%,
+        #08080c 76% 81%,
+        #0000 81% 87%,
+        #08080c 87% 94%,
+        #0000 94%
+      ),
+      linear-gradient(#fbe08d, #fbc543 38%, #f98a2b 68%, var(--sun-low));
+    background-repeat: no-repeat;
+    border: 0;
+    border-radius: 7px;
+    box-shadow: 0 0 16px #ff7a2a59;
+    transition:
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-position 220ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 220ms ease;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    button:hover {
+      background-position:
+        0 1.2rem,
+        0 0;
+      box-shadow: 0 0 26px #ff9a3a99;
+    }
+  }
+
+  /* Tick scale: lights up once the address is valid, sweeps while sending. */
+  .gauge {
+    height: 0.625rem;
+    background:
+      linear-gradient(90deg, var(--green), var(--green)) no-repeat 0 0 / 0% 100%;
+    background-color: #4a4630;
+    mask:
+      repeating-linear-gradient(90deg, #000 0 2px, #0000 2px 40px) 0 0 / 100%
+      100%,
+      repeating-linear-gradient(90deg, #000 0 2px, #0000 2px 8px) 0 100% / 100%
+      50% no-repeat;
+    transition: background-size 350ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .console:has(input:valid) .gauge {
+    background-size: 100% 100%;
+  }
+  .console:has(button:disabled) .gauge {
+    animation: sweep 700ms linear infinite;
+  }
+  button:disabled {
+    cursor: progress;
+    filter: saturate(0.4) brightness(0.75);
+  }
+  @keyframes sweep {
+    from {
+      background-position: -60% 0;
+      background-size: 40% 100%;
+    }
+    to {
+      background-position: 160% 0;
+      background-size: 40% 100%;
+    }
+  }
+
+  .status:focus {
+    outline: none;
+  }
+  .status:empty {
+    display: none;
+  }
+  [data-state="done"] {
+    --line: var(--green);
+  }
+  [data-state="done"] :is(label, .controls) {
+    display: none;
+  }
+  [data-state="done"] .status {
+    font:
+      2rem / 1 var(--font-pixel),
+      monospace;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+  [data-state="done"] .gauge {
+    background-size: 100% 100%;
+  }
+
+  @media (max-width: 30rem) {
+    .controls {
+      flex-direction: column;
+    }
+    input {
+      flex: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .console:has(button:disabled) .gauge {
+      animation: none;
+    }
+    button,
+    .gauge {
+      transition: none;
+    }
+  }
+</style>

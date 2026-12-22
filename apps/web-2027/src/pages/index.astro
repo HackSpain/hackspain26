@@ -1,0 +1,867 @@
+---
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import Year1605 from "../assets/1605.svg";
+import Year2026 from "../assets/2026.svg";
+import Year2027 from "../assets/2027.svg";
+import logo from "../assets/logo.svg";
+import SubscribeForm from "../components/subscribe-form.astro";
+import TypedText from "../components/typed-text.astro";
+
+export const prerender = true;
+
+const title = "HackSpain 2027 | Hackathon en España";
+const description =
+  "El hackathon HackSpain vuelve en 2027. En 2026 fuimos 250 builders durante 36 horas en Madrid. Deja tu email y te avisamos cuando abra.";
+const ogImage = new URL("/og.png", Astro.site).href;
+
+// No Event entry until there is a date and a venue: search engines require both.
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://hackspain.com/#organization",
+      "@type": "Organization",
+      email: "contact@hackspain.com",
+      legalName: "Asociación Exponential Fellowship",
+      logo: new URL("/apple-touch-icon.png", Astro.site).href,
+      name: "HackSpain",
+      sameAs: [
+        "https://x.com/hackspain26",
+        "https://www.instagram.com/hackspain26/",
+      ],
+      url: Astro.site?.href,
+    },
+    {
+      "@id": "https://hackspain.com/#website",
+      "@type": "WebSite",
+      description,
+      inLanguage: "es-ES",
+      name: "HackSpain",
+      publisher: { "@id": "https://hackspain.com/#organization" },
+      url: Astro.site?.href,
+    },
+  ],
+});
+
+const circuits = [
+  { label: "Destino", tone: "red", Year: Year2027, year: "2027" },
+  { label: "Presente", tone: "green", Year: Year2026, year: "2026" },
+  { label: "Última salida", tone: "amber", Year: Year1605, year: "1605" },
+];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    <meta name="theme-color" content="#0b0b10">
+    <link rel="canonical" href={Astro.site?.href}>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <meta property="og:site_name" content="HackSpain">
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:url" content={Astro.site?.href}>
+    <meta property="og:image" content={ogImage}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta
+      property="og:image:alt"
+      content="HackSpain 27: Don Quijote cabalga hacia los molinos bajo dos soles"
+    >
+    <meta name="twitter:card" content="summary_large_image">
+    <Font cssVariable="--font-pixel" preload />
+    <Font cssVariable="--font-body" />
+    <script type="application/ld+json" is:inline set:html={structuredData} />
+  </head>
+  <body>
+    <div class="screen" aria-hidden="true">
+      <canvas id="world"></canvas>
+      <div id="lock" hidden></div>
+    </div>
+
+    <p id="subscribe-alert" class="alert" role="alert"></p>
+
+    <main>
+      <section class="hero">
+        <h1>
+          <img
+            src={logo.src}
+            width={logo.width}
+            height={logo.height}
+            alt="HackSpain 27"
+            fetchpriority="high"
+          >
+        </h1>
+        <div class="hero-row">
+          <p class="opening pixel">
+            <TypedText
+              delay={0.9}
+              text="En un lugar de la galaxia, de cuyo nombre sí quiero acordarme."
+            />
+          </p>
+          <SubscribeForm
+            id="email-hero"
+            label="Te avisamos cuando abra HackSpain 2027."
+          />
+        </div>
+      </section>
+
+      <section class="stop">
+        <div class="pinned">
+          <div class="dialog" data-panel data-typed="waiting">
+            <h2 class="pixel"><TypedText text="No son molinos." /></h2>
+            <p class="readout">
+              Son las ideas que te dijeron que no se podían construir. Coge la
+              lanza.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="stop">
+        <div class="pinned jump">
+          <dl class="circuits" data-panel>
+            {circuits.map(({ label, tone, Year, year }) => (
+                <div class={`circuit ${tone}`}>
+                  <dt class="pixel">{label}</dt>
+                  <dd>
+                    <span class="sr-only">{year}</span>
+                    <Year height={64} />
+                  </dd>
+                </div>
+              ))}
+          </dl>
+          <div class="log" data-panel>
+            <p class="readout">
+              En el hackathon de 2026 fuimos{" "}
+              <strong>250 builders</strong>{" "}
+              durante{" "}
+              <strong>36 horas</strong>{" "}
+              en Madrid.
+            </p>
+            <a class="key teal" href="https://2026.hackspain.com">Ver 2026</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="arrival" class="arrival" tabindex="-1">
+        <SubscribeForm
+          id="email-arrival"
+          label="Aún no hay fecha ni sede. Deja tu email y serás de los primeros en saberlo."
+        >
+          <h2 class="pixel">Rumbo a 2027</h2>
+        </SubscribeForm>
+      </section>
+
+      <section class="about" data-panel>
+        <div class="about-intro">
+          <h2 class="pixel">¿Qué es HackSpain?</h2>
+          <p class="readout">
+            Un hackathon presencial en España que reúne a jóvenes builders para
+            crear proyectos de tecnología en equipo y contra el reloj.
+          </p>
+        </div>
+        <div class="questions">
+          <div>
+            <h3 class="pixel">¿Cómo funciona un hackathon?</h3>
+            <p>
+              Formas equipo, eliges un reto y lo conviertes en un proyecto que
+              funciona antes de que se acabe el tiempo. En HackSpain el proyecto
+              se construye durante el evento.
+            </p>
+          </div>
+          <div>
+            <h3 class="pixel">¿Cómo fue HackSpain 2026?</h3>
+            <p>
+              Del 18 al 20 de septiembre, 250 builders menores de 30 años
+              pasaron 36 horas en la UPM–ETSIT de Madrid. Hubo{" "}
+              <a href="https://2026.hackspain.com/tracks"
+                >cinco tracks con startups</a
+              >, compute gratis y un{" "}
+              <a href="https://2026.hackspain.com/gran-premio"
+                >gran premio de 5.000 €</a
+              >. Lo contamos en la{" "}
+              <a href="https://2026.hackspain.com/cronica">crónica de 2026</a>.
+            </p>
+          </div>
+          <div>
+            <h3 class="pixel">¿Cuándo es HackSpain 2027?</h3>
+            <p>
+              Todavía no hay fecha ni sede, y las inscripciones no están
+              abiertas. <a href="#email-arrival">Deja tu email</a>{" "}y te
+              avisamos en cuanto abran.
+            </p>
+          </div>
+          <div>
+            <h3 class="pixel">¿Quién está detrás?</h3>
+            <p>
+              Leonardo Ollero y Samuel Cordero Sánchez fundaron HackSpain, y{" "}<a
+                href="https://goexponential.org"
+                >Exponential Fellowship</a
+              >{" "}colaboró para hacer posible la primera edición.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <button id="cue" class="cue" type="button">
+      Sigue bajando
+      <span class="arrows" aria-hidden="true"></span>
+    </button>
+
+    <footer data-panel>
+      <nav aria-label="Enlaces de HackSpain">
+        <ul>
+          <li><a href="https://x.com/hackspain26">X</a></li>
+          <li>
+            <a href="https://www.instagram.com/hackspain26/">Instagram</a>
+          </li>
+          <li><a href="mailto:contact@hackspain.com">Contacto</a></li>
+          <li>
+            <button id="motion" type="button" aria-pressed="false">
+              Pausar animación
+            </button>
+          </li>
+        </ul>
+        <ul class="legal">
+          <li><a href="https://2026.hackspain.com/privacy">Privacidad</a></li>
+          <li>
+            <a href="https://2026.hackspain.com/conduct">Código de conducta</a>
+          </li>
+        </ul>
+      </nav>
+      <p>
+        HackSpain es un evento de la Asociación Exponential Fellowship (NIF
+        G19717818, Registro Nacional de Asociaciones nº 628802, C/ Santa
+        Engracia 148, 28003 Madrid).{" "}
+        <a href="https://goexponential.org">goexponential.org</a>
+      </p>
+    </footer>
+
+    <script>
+      const canvas = document.querySelector<HTMLCanvasElement>("#world");
+      const lock = document.querySelector<HTMLElement>("#lock");
+      const destination = document.querySelector<HTMLElement>("#arrival");
+      if (canvas && lock && destination) {
+        // The text and the form come first; the backdrop fades in after them.
+        window.addEventListener("load", async () => {
+          try {
+            const { startWorld } = await import("../scripts/world");
+            await startWorld(canvas, lock, destination);
+            canvas.dataset.ready = "";
+          } catch (error) {
+            // Without WebGL the CSS sky behind the canvas stays as the backdrop.
+            console.warn("[world] 3D background unavailable:", error);
+          }
+        });
+      }
+
+      const motion = document.querySelector<HTMLElement>("#motion");
+      motion?.addEventListener("click", () => {
+        const paused = document.documentElement.dataset.motion !== "off";
+        document.documentElement.dataset.motion = paused ? "off" : "on";
+        motion.ariaPressed = String(paused);
+      });
+
+      const cue = document.querySelector<HTMLElement>("#cue");
+      if (cue && destination) {
+        const stops = [
+          ...document.querySelectorAll<HTMLElement>("main > section"),
+        ];
+        cue.addEventListener("click", () => {
+          // The margin absorbs fractional scroll positions at a stop's own top.
+          const next = stops.find((stop) => stop.offsetTop > scrollY + 8);
+          const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          next?.scrollIntoView({ behavior: calm ? "instant" : "smooth" });
+        });
+        new IntersectionObserver(
+          ([entry]) => {
+            const arrived = entry.isIntersecting;
+            // Hiding a focused button would send the keyboard back to the top.
+            if (arrived && document.activeElement === cue) {
+              destination.focus({ preventScroll: true });
+            }
+            cue.hidden = arrived;
+          },
+          // Everything above the viewport counts too, so jumping past it also hides it.
+          { rootMargin: "100000px 0px 0px", threshold: 0.4 }
+        ).observe(destination);
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (isIntersecting && target instanceof HTMLElement) {
+              delete target.dataset.typed;
+              observer.unobserve(target);
+            }
+          }
+        },
+        { threshold: 0.6 }
+      );
+      for (const element of document.querySelectorAll("[data-typed]")) {
+        observer.observe(element);
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    height: 100lvh;
+    background: linear-gradient(
+      #08090e 10%,
+      #1b0d22 35%,
+      #6e182e 58%,
+      #8f202f 65%,
+      #f0702a 65.3%,
+      #3a1016 66%,
+      #0d060d
+    );
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+  }
+  canvas[data-ready] {
+    opacity: 1;
+  }
+  /* CRT: scanlines plus the falloff of a curved tube. */
+  .screen::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background:
+      repeating-linear-gradient(#0000 0 2px, #0000002e 2px 3px),
+      radial-gradient(ellipse at center, #0000 62%, #00000080);
+  }
+
+  #lock {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--teal);
+    background:
+      linear-gradient(currentColor, currentColor) 0 0 / 22% 3px,
+      linear-gradient(currentColor, currentColor) 100% 0 / 22% 3px,
+      linear-gradient(currentColor, currentColor) 0 100% / 22% 3px,
+      linear-gradient(currentColor, currentColor) 100% 100% / 22% 3px,
+      linear-gradient(currentColor, currentColor) 0 0 / 3px 22%,
+      linear-gradient(currentColor, currentColor) 100% 0 / 3px 22%,
+      linear-gradient(currentColor, currentColor) 0 100% / 3px 22%,
+      linear-gradient(currentColor, currentColor) 100% 100% / 3px 22%;
+    background-repeat: no-repeat;
+  }
+  #lock[data-target="gigante"] {
+    color: #ff4a3a;
+  }
+  #lock::after {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    padding: 0.1rem 0.5rem 0.2rem;
+    font:
+      1.375rem / 1 var(--font-pixel),
+      monospace;
+    color: var(--black);
+    text-transform: uppercase;
+    content: "¿Molino?";
+    background: var(--teal);
+  }
+  #lock[data-target="gigante"]::after {
+    content: "¡Gigante!";
+    background: #ff4a3a;
+  }
+
+  .cue {
+    position: fixed;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem 0.1rem;
+    font:
+      1.5rem / 1 var(--font-pixel),
+      monospace;
+    color: var(--teal);
+    text-transform: uppercase;
+    cursor: pointer;
+    background: #08080ce6;
+    border: 2px solid var(--teal);
+    border-radius: 7px;
+    box-shadow: 0 0 14px #00ecd44d;
+    translate: -50% 0;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .cue[hidden] {
+    display: none;
+  }
+  .cue:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+  }
+  .cue:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    .cue:hover {
+      color: var(--black);
+      background: var(--teal);
+    }
+  }
+  /* Two stepped pixel chevrons that march downwards. */
+  .arrows {
+    width: 14px;
+    height: 20px;
+    overflow: hidden;
+  }
+  .arrows::before {
+    display: block;
+    width: 14px;
+    height: 30px;
+    content: "";
+    background: currentColor;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E")
+      0 0 / 14px 10px repeat-y;
+  }
+  @media (max-width: 40rem), (max-height: 32rem) {
+    .cue {
+      right: 1.25rem;
+      left: auto;
+      translate: none;
+    }
+  }
+
+  /* From the top: on a phone the keyboard covers the bottom edge. */
+  .alert {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top));
+    left: 50%;
+    z-index: 1;
+    visibility: hidden;
+    width: max-content;
+    max-width: min(32rem, 100vw - 2rem);
+    padding: 0.8rem 1.25rem 0.95rem;
+    font:
+      1.5rem / 1.05 var(--font-pixel),
+      monospace;
+    color: #1a0605;
+    text-align: center;
+    text-wrap: balance;
+    outline: 2px solid #ff5c45;
+    background: #ff5c45;
+    border: 3px solid var(--black);
+    box-shadow: 0 0 28px #ff5c4580;
+    transform: translate(-50%, calc(-100% - 2rem));
+    transition:
+      transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 0s 220ms;
+  }
+  .alert[data-open] {
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition:
+      transform 320ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .alert,
+    .alert[data-open] {
+      transition: none;
+    }
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 4.5vh, 3rem);
+    min-height: 100svh;
+    padding: clamp(2.5rem, 9vh, 6rem) var(--gutter) 0;
+  }
+  h1 {
+    width: min(100%, 78rem, 150vh);
+    margin-inline: auto;
+  }
+  h1 img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 1.1rem #ff4a1f73);
+  }
+  .hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+    align-items: start;
+    justify-content: space-between;
+    width: min(100%, 78rem, 150vh);
+    margin-inline: auto;
+  }
+  .hero-row > :global(form) {
+    flex: 0 1 30rem;
+  }
+  .opening {
+    flex: 1 1 22rem;
+    max-width: 17em;
+    font-size: clamp(1.75rem, 3vw, 2.625rem);
+    color: var(--amber);
+  }
+
+  .stop {
+    height: 170vh;
+  }
+  .pinned {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100svh;
+    padding: 0 var(--gutter);
+  }
+  .dialog,
+  .circuits {
+    background: var(--black);
+    border: 3px solid var(--cream);
+  }
+  .dialog {
+    width: min(100%, 27rem);
+    padding: 1.5rem 1.75rem 1.75rem;
+    margin-bottom: 22vh;
+  }
+  .dialog h2 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(2.75rem, 5vw, 4rem);
+    color: var(--amber);
+  }
+
+  .jump {
+    flex-direction: column;
+    gap: 1.5rem;
+    justify-content: center;
+  }
+  .circuits {
+    display: grid;
+    gap: 0.5rem;
+    width: min(100%, 36rem);
+    padding: 0.75rem;
+    background: #17171e;
+    border: 0;
+  }
+  .circuit {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: #020203;
+  }
+  .circuit dt {
+    flex: 0 0 40%;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+  .circuit dd {
+    line-height: 0;
+    filter: drop-shadow(0 0 0.6rem currentColor);
+  }
+  .circuit :global(svg) {
+    width: auto;
+    height: clamp(2.5rem, 8vw, 4rem);
+    mask: repeating-linear-gradient(#000 0 5.4%, #0000 5.4% 7.2%);
+  }
+  .red dd {
+    color: var(--red);
+  }
+  .green dd {
+    color: var(--green);
+  }
+  .amber dd {
+    color: #ffa800;
+  }
+  .log strong {
+    font-weight: 400;
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .log {
+    display: flex;
+    gap: 1rem 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    width: min(100%, 36rem);
+    padding: 0.875rem 1.25rem;
+    background: var(--black);
+  }
+
+  /* Square backlit keys in two colours: the side buttons of the cockpit. */
+  .key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem 0.15rem;
+    font:
+      1.5rem / 1 var(--font-pixel),
+      monospace;
+    color: #06110f;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: var(--key);
+    border-radius: 3px;
+    box-shadow:
+      inset 0 2px 0 #ffffff59,
+      inset 0 -4px 0 #0000004d;
+    transition:
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 150ms ease;
+  }
+  .key.teal {
+    --key: #4fd6c4;
+  }
+  .key:active {
+    box-shadow: inset 0 3px 0 #0000004d;
+    transform: translateY(2px);
+  }
+  @media (hover: hover) {
+    .key:hover {
+      color: #06110f;
+      box-shadow:
+        inset 0 2px 0 #ffffff59,
+        inset 0 -4px 0 #0000004d,
+        0 0 18px var(--key);
+    }
+  }
+
+  .arrival {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    align-items: center;
+    justify-content: end;
+    /* Short of the full screen, so the next section shows there is more. */
+    min-height: calc(100svh - 4.5rem);
+    padding: 0 var(--gutter) 5vh;
+  }
+  .arrival:focus {
+    outline: none;
+  }
+  .arrival h2 {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    color: var(--amber);
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    padding: 1.25rem var(--gutter) clamp(3rem, 8vh, 5rem);
+    background: var(--black);
+  }
+  .about h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--amber);
+  }
+  .about h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.75rem;
+    color: var(--teal);
+  }
+  .questions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem 2.5rem;
+  }
+  .questions p {
+    font-size: 1rem;
+    color: #e6dcc3;
+    text-wrap: pretty;
+  }
+  @media (max-width: 56rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  footer {
+    padding: 1.5rem var(--gutter);
+    font-size: 0.875rem;
+    color: #cfc4ae;
+    background: var(--black);
+  }
+  nav,
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+  nav {
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font:
+      1.5rem / 1 var(--font-pixel),
+      monospace;
+    color: var(--cream);
+  }
+  nav ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  nav :is(a, button) {
+    display: block;
+    padding: 0.65rem 0;
+    text-decoration: none;
+  }
+  nav button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+  nav button[aria-pressed="true"] {
+    color: var(--teal);
+  }
+  nav button:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    nav button:hover {
+      color: var(--teal);
+    }
+  }
+  .legal {
+    color: #a99f91;
+  }
+
+  @media (max-width: 40rem) {
+    /* Borrow most of the gutter: the wordmark is wide and needs the room. */
+    h1 {
+      width: calc(100% + 1.75rem);
+      margin-inline: -0.875rem;
+    }
+    .hero {
+      gap: 1.25rem;
+      overflow-x: clip;
+    }
+    .pinned:has(.dialog) {
+      align-items: start;
+      padding-top: 2.5rem;
+    }
+    .dialog {
+      padding: 1rem 1.25rem 1.25rem;
+    }
+    .arrival {
+      padding-bottom: 1.5rem;
+    }
+    .circuit {
+      padding: 0.75rem 1rem;
+    }
+    .log {
+      gap: 1rem;
+      padding-inline: 1rem;
+    }
+  }
+
+  /* A desktop zoomed to 400%: nothing pinned or floating over the text. */
+  @media (max-width: 40rem) and (max-height: 32rem) {
+    .cue {
+      display: none;
+    }
+    .stop {
+      height: auto;
+      min-height: 170vh;
+    }
+    .pinned {
+      position: static;
+      height: auto;
+      min-height: 100svh;
+      padding-block: 1.5rem;
+    }
+  }
+
+  /* Phones on their side: spread out instead of stacking. */
+  @media (max-height: 32rem) and (min-width: 40rem) {
+    .hero {
+      gap: 1.25rem;
+      padding-top: 1.5rem;
+    }
+    .hero-row {
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .opening {
+      flex-basis: 0;
+      font-size: 1.625rem;
+    }
+    .dialog {
+      margin-bottom: 0;
+    }
+    .circuits {
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+    }
+    .circuit {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+    }
+    .circuit dt {
+      flex: none;
+    }
+    .circuit :global(svg) {
+      height: 2.75rem;
+    }
+    .log {
+      width: 100%;
+    }
+  }
+
+  @keyframes march {
+    from {
+      transform: translateY(-10px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion="off"])) .arrows::before {
+      animation: march 900ms steps(5) infinite;
+    }
+    h1 img {
+      animation: launch 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+  }
+  /* The wordmark leaves its trail behind from left to right. */
+  @keyframes launch {
+    from {
+      clip-path: inset(-20% 100% -20% 0);
+      transform: translateX(-6%);
+    }
+    to {
+      clip-path: inset(-20% -5% -20% 0);
+    }
+  }
+</style>

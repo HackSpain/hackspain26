@@ -1,13 +1,17 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Option } from "@convex/lib/directoryOptions";
 import { canonical, canonicalOrText, fold } from "@convex/lib/directoryOptions";
 import { Field } from "@/components/page";
 import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const MAX_VISIBLE = 40;
@@ -134,11 +138,11 @@ export function ChoiceField({
 
   return (
     <Field label={label} htmlFor={id} hint={hint} meta={meta}>
-      <Popover.Root
+      <Popover
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : close())}
       >
-        <Popover.Anchor asChild>
+        <PopoverAnchor asChild>
           <div className="relative">
             <Input
               ref={inputRef}
@@ -158,7 +162,7 @@ export function ChoiceField({
               placeholder={placeholder}
               value={text}
               disabled={disabled}
-              className="pr-10"
+              size="icon"
               onFocus={(event) => {
                 openList();
                 event.currentTarget.select();
@@ -230,71 +234,69 @@ export function ChoiceField({
             >
               <ChevronDown
                 className={cn(
-                  "size-4 motion-safe:transition-transform motion-safe:duration-[var(--duration-press)] motion-safe:ease-[var(--ease-out)]",
+                  "size-4 motion-safe:transition-transform motion-safe:duration-press motion-safe:ease-out",
                   open && "rotate-180"
                 )}
                 aria-hidden
               />
             </button>
           </div>
-        </Popover.Anchor>
-        <Popover.Portal>
-          <Popover.Content
-            id={listId}
-            role="listbox"
-            align="start"
-            sideOffset={4}
-            collisionPadding={8}
-            onOpenAutoFocus={(event) => event.preventDefault()}
-            onCloseAutoFocus={(event) => event.preventDefault()}
-            className="z-50 max-h-64 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) overflow-y-auto border border-hs-ink/20 bg-hs-paper p-1 text-hs-ink motion-safe:duration-150 motion-safe:ease-[var(--ease-out)] data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95"
-          >
-            {items.length === 0 ? (
-              <p className="px-2 py-2 text-sm text-hs-brown">
-                {allowOther ? "Escribe para añadirla." : "Nada con ese nombre."}
-              </p>
-            ) : (
-              items.map((item, index) => {
-                const key =
-                  item.kind === "option" ? item.value : `custom:${item.text}`;
-                const selected = item.kind === "option" && item.value === value;
-                return (
-                  <div
-                    key={key}
-                    id={`${listId}-${index}`}
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={selected}
-                    data-active={index === activeIndex ? "" : undefined}
-                    className={cn(
-                      "flex min-h-10 cursor-default items-center gap-1.5 px-2 py-2 text-sm select-none data-active:bg-hs-sand",
-                      selected && "font-semibold"
-                    )}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onMouseMove={() => setActive(index)}
-                    onClick={() => pick(item)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        pick(item);
-                      }
-                    }}
-                  >
-                    {item.kind === "option" ? (
-                      item.value
-                    ) : (
-                      <>
-                        <span className="text-hs-brown">Usar</span>
-                        <span className="font-semibold">«{item.text}»</span>
-                      </>
-                    )}
-                  </div>
-                );
-              })
-            )}
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+        </PopoverAnchor>
+        <PopoverContent
+          id={listId}
+          role="listbox"
+          align="start"
+          sideOffset={4}
+          collisionPadding={8}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
+          className="max-h-64 w-(--radix-popover-trigger-width)"
+        >
+          {items.length === 0 ? (
+            <p className="px-2 py-2 text-sm text-hs-brown">
+              {allowOther ? "Escribe para añadirla." : "Nada con ese nombre."}
+            </p>
+          ) : (
+            items.map((item, index) => {
+              const key =
+                item.kind === "option" ? item.value : `custom:${item.text}`;
+              const selected = item.kind === "option" && item.value === value;
+              return (
+                <div
+                  key={key}
+                  id={`${listId}-${index}`}
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={selected}
+                  data-active={index === activeIndex ? "" : undefined}
+                  className={cn(
+                    "flex min-h-10 cursor-default items-center gap-1.5 px-2 py-2 text-sm select-none data-active:bg-hs-sand",
+                    selected && "font-semibold"
+                  )}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseMove={() => setActive(index)}
+                  onClick={() => pick(item)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      pick(item);
+                    }
+                  }}
+                >
+                  {item.kind === "option" ? (
+                    item.value
+                  ) : (
+                    <>
+                      <span className="text-hs-brown">Usar</span>
+                      <span className="font-semibold">«{item.text}»</span>
+                    </>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </PopoverContent>
+      </Popover>
     </Field>
   );
 }

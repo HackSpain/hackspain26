@@ -1,0 +1,85 @@
+:root {
+  --black: #0b0b10;
+  --cream: #fff3d0;
+  --amber: #f0b63c;
+  --teal: #00ecd4;
+  --mint: #d6fff6;
+  --red: #ff2a1f;
+  --green: #19f08a;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--black);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  color: var(--cream);
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--teal);
+  }
+}
+
+::selection {
+  color: var(--black);
+  background: var(--teal);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.pixel {
+  font-family: var(--font-pixel), monospace;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* Running copy inside the panels: same face as the titles, sentence case. */
+.readout {
+  font:
+    1.5rem / 1.1 var(--font-pixel),
+    monospace;
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
+}
