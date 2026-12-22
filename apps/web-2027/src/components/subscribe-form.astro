@@ -25,7 +25,7 @@ const { id, label } = Astro.props;
     <button type="submit">Avísame</button>
   </div>
   <div class="gauge" aria-hidden="true"></div>
-  <p class="status" role="status"></p>
+  <p class="status" role="status" tabindex="-1"></p>
 </form>
 
 <script>
@@ -36,6 +36,7 @@ const { id, label } = Astro.props;
   .console {
     --line: #f6e58d;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     width: 100%;
     max-width: 30rem;
@@ -70,7 +71,8 @@ const { id, label } = Astro.props;
     background: repeating-linear-gradient(#0000 0 3px, #ffffff08 3px 4px), #000;
     border: 2px solid #8b8353;
     border-radius: 7px;
-    outline: none;
+    /* Invisible, except in forced colours where the glow is dropped. */
+    outline: 2px solid transparent;
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease;
@@ -85,7 +87,7 @@ const { id, label } = Astro.props;
       0 0 14px #00ecd466,
       inset 0 0 12px #00ecd42e;
   }
-  input[aria-invalid="true"]:not(:focus) {
+  input[aria-invalid="true"] {
     border-color: #ff5a45;
   }
   /* Autofill would otherwise repaint the screen in the browser's own colours. */
@@ -177,6 +179,9 @@ const { id, label } = Astro.props;
     }
   }
 
+  .status:focus {
+    outline: none;
+  }
   .status:empty {
     display: none;
   }

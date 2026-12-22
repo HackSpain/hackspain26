@@ -1,0 +1,15 @@
+# HackSpain 2027
+
+> HackSpain is a hackathon in Spain. The 2027 edition has no announced date or venue yet; the home page takes an email address to be notified when it opens.
+
+The 2026 edition was an in-person, 36-hour hackathon for 250 builders under 30, held at UPM–ETSIT in Madrid from 18 to 20 September 2026, with five startup-led tracks, free compute and a €5,000 grand prize. HackSpain was founded by Leonardo Ollero and Samuel Cordero Sánchez.
+
+HackSpain is organised by Asociación Exponential Fellowship. Contact: contact@hackspain.com. Official profiles: @hackspain26 on X and Instagram.
+
+## Pages
+
+- [HackSpain 2027](https://hackspain.com/): Announcement page and email sign-up.
+- [HackSpain 2026](https://2026.hackspain.com/): Site of the previous edition.
+- [HackSpain 2026 for AI tools](https://2026.hackspain.com/llms.txt): Detailed index of the 2026 edition.
+- [Privacy policy](https://2026.hackspain.com/privacy)
+- [Code of conduct](https://2026.hackspain.com/conduct)

@@ -10,10 +10,39 @@ import TypedText from "../components/typed-text.astro";
 
 export const prerender = true;
 
-const title = "HackSpain 2027";
+const title = "HackSpain 2027 | Hackathon en España";
 const description =
-  "En un lugar de la galaxia, de cuyo nombre sí quiero acordarme. HackSpain vuelve en 2027: deja tu email y te avisamos.";
+  "El hackathon HackSpain vuelve en 2027. En 2026 fuimos 250 builders durante 36 horas en Madrid. Deja tu email y te avisamos cuando abra.";
 const ogImage = new URL("/og.png", Astro.site).href;
+
+// No Event entry until there is a date and a venue: search engines require both.
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://hackspain.com/#organization",
+      "@type": "Organization",
+      email: "contact@hackspain.com",
+      legalName: "Asociación Exponential Fellowship",
+      logo: new URL("/apple-touch-icon.png", Astro.site).href,
+      name: "HackSpain",
+      sameAs: [
+        "https://x.com/hackspain26",
+        "https://www.instagram.com/hackspain26/",
+      ],
+      url: Astro.site?.href,
+    },
+    {
+      "@id": "https://hackspain.com/#website",
+      "@type": "WebSite",
+      description,
+      inLanguage: "es-ES",
+      name: "HackSpain",
+      publisher: { "@id": "https://hackspain.com/#organization" },
+      url: Astro.site?.href,
+    },
+  ],
+});
 
 const circuits = [
   { label: "Destino", tone: "red", Year: Year2027, year: "2027" },
@@ -32,6 +61,9 @@ const circuits = [
     <meta name="theme-color" content="#0b0b10">
     <link rel="canonical" href={Astro.site?.href}>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="robots" content="max-image-preview:large">
+    <meta property="og:site_name" content="HackSpain">
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>
     <meta property="og:type" content="website">
@@ -40,10 +72,14 @@ const circuits = [
     <meta property="og:image" content={ogImage}>
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="HackSpain 27">
+    <meta
+      property="og:image:alt"
+      content="HackSpain 27: Don Quijote cabalga hacia los molinos bajo dos soles"
+    >
     <meta name="twitter:card" content="summary_large_image">
     <Font cssVariable="--font-pixel" preload />
-    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-body" />
+    <script type="application/ld+json" is:inline set:html={structuredData} />
   </head>
   <body>
     <div class="screen" aria-hidden="true">
@@ -98,14 +134,16 @@ const circuits = [
                   <dt class="pixel">{label}</dt>
                   <dd>
                     <span class="sr-only">{year}</span>
-                    <Year height={64} width="auto" />
+                    <Year height={64} />
                   </dd>
                 </div>
               ))}
           </dl>
           <div class="log" data-panel>
             <p class="readout">
-              En 2026 fuimos <strong>250 builders</strong> durante{" "}
+              En el hackathon de 2026 fuimos{" "}
+              <strong>250 builders</strong>{" "}
+              durante{" "}
               <strong>36 horas</strong>{" "}
               en Madrid.
             </p>
@@ -114,13 +152,64 @@ const circuits = [
         </div>
       </section>
 
-      <section id="arrival" class="arrival">
+      <section id="arrival" class="arrival" tabindex="-1">
         <SubscribeForm
           id="email-arrival"
           label="Aún no hay fecha ni sede. Deja tu email y serás de los primeros en saberlo."
         >
           <h2 class="pixel">Rumbo a 2027</h2>
         </SubscribeForm>
+      </section>
+
+      <section class="about" data-panel>
+        <div class="about-intro">
+          <h2 class="pixel">¿Qué es HackSpain?</h2>
+          <p class="readout">
+            Un hackathon presencial en España que reúne a jóvenes builders para
+            crear proyectos de tecnología en equipo y contra el reloj.
+          </p>
+        </div>
+        <div class="questions">
+          <div>
+            <h3 class="pixel">¿Cómo funciona un hackathon?</h3>
+            <p>
+              Formas equipo, eliges un reto y lo conviertes en un proyecto que
+              funciona antes de que se acabe el tiempo. En HackSpain el proyecto
+              se construye durante el evento.
+            </p>
+          </div>
+          <div>
+            <h3 class="pixel">¿Cómo fue HackSpain 2026?</h3>
+            <p>
+              Del 18 al 20 de septiembre, 250 builders menores de 30 años
+              pasaron 36 horas en la UPM–ETSIT de Madrid. Hubo{" "}
+              <a href="https://2026.hackspain.com/tracks"
+                >cinco tracks con startups</a
+              >, compute gratis y un{" "}
+              <a href="https://2026.hackspain.com/gran-premio"
+                >gran premio de 5.000 €</a
+              >. Lo contamos en la{" "}
+              <a href="https://2026.hackspain.com/cronica">crónica de 2026</a>.
+            </p>
+          </div>
+          <div>
+            <h3 class="pixel">¿Cuándo es HackSpain 2027?</h3>
+            <p>
+              Todavía no hay fecha ni sede, y las inscripciones no están
+              abiertas. <a href="#email-arrival">Deja tu email</a>{" "}y te
+              avisamos en cuanto abran.
+            </p>
+          </div>
+          <div>
+            <h3 class="pixel">¿Quién está detrás?</h3>
+            <p>
+              Leonardo Ollero y Samuel Cordero Sánchez fundaron HackSpain, y{" "}<a
+                href="https://goexponential.org"
+                >Exponential Fellowship</a
+              >{" "}colaboró para hacer posible la primera edición.
+            </p>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -137,6 +226,11 @@ const circuits = [
             <a href="https://www.instagram.com/hackspain26/">Instagram</a>
           </li>
           <li><a href="mailto:contact@hackspain.com">Contacto</a></li>
+          <li>
+            <button id="motion" type="button" aria-pressed="false">
+              Pausar animación
+            </button>
+          </li>
         </ul>
         <ul class="legal">
           <li><a href="https://2026.hackspain.com/privacy">Privacidad</a></li>
@@ -158,16 +252,25 @@ const circuits = [
       const lock = document.querySelector<HTMLElement>("#lock");
       const destination = document.querySelector<HTMLElement>("#arrival");
       if (canvas && lock && destination) {
-        import("../scripts/world")
-          .then(({ startWorld }) => {
-            startWorld(canvas, lock, destination);
+        // The text and the form come first; the backdrop fades in after them.
+        window.addEventListener("load", async () => {
+          try {
+            const { startWorld } = await import("../scripts/world");
+            await startWorld(canvas, lock, destination);
             canvas.dataset.ready = "";
-          })
-          .catch((error: unknown) => {
+          } catch (error) {
             // Without WebGL the CSS sky behind the canvas stays as the backdrop.
             console.warn("[world] 3D background unavailable:", error);
-          });
+          }
+        });
       }
+
+      const motion = document.querySelector<HTMLElement>("#motion");
+      motion?.addEventListener("click", () => {
+        const paused = document.documentElement.dataset.motion !== "off";
+        document.documentElement.dataset.motion = paused ? "off" : "on";
+        motion.ariaPressed = String(paused);
+      });
 
       const cue = document.querySelector<HTMLElement>("#cue");
       if (cue && destination) {
@@ -182,11 +285,15 @@ const circuits = [
         });
         new IntersectionObserver(
           ([entry]) => {
-            // Past the last stop the footer is on screen, below the viewport top.
-            cue.hidden =
-              entry.isIntersecting || entry.boundingClientRect.top < 0;
+            const arrived = entry.isIntersecting;
+            // Hiding a focused button would send the keyboard back to the top.
+            if (arrived && document.activeElement === cue) {
+              destination.focus({ preventScroll: true });
+            }
+            cue.hidden = arrived;
           },
-          { threshold: 0.4 }
+          // Everything above the viewport counts too, so jumping past it also hides it.
+          { rootMargin: "100000px 0px 0px", threshold: 0.4 }
         ).observe(destination);
       }
 
@@ -551,12 +658,49 @@ const circuits = [
     gap: 1.25rem;
     align-items: center;
     justify-content: end;
-    min-height: 100svh;
+    /* Short of the full screen, so the next section shows there is more. */
+    min-height: calc(100svh - 4.5rem);
     padding: 0 var(--gutter) 5vh;
+  }
+  .arrival:focus {
+    outline: none;
   }
   .arrival h2 {
     font-size: clamp(2.5rem, 6vw, 3.5rem);
     color: var(--amber);
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    padding: 1.25rem var(--gutter) clamp(3rem, 8vh, 5rem);
+    background: var(--black);
+  }
+  .about h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--amber);
+  }
+  .about h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.75rem;
+    color: var(--teal);
+  }
+  .questions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem 2.5rem;
+  }
+  .questions p {
+    font-size: 1rem;
+    color: #e6dcc3;
+    text-wrap: pretty;
+  }
+  @media (max-width: 56rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   footer {
@@ -584,10 +728,29 @@ const circuits = [
     margin: 0;
     list-style: none;
   }
-  nav a {
+  nav :is(a, button) {
     display: block;
     padding: 0.65rem 0;
     text-decoration: none;
+  }
+  nav button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+  nav button[aria-pressed="true"] {
+    color: var(--teal);
+  }
+  nav button:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    nav button:hover {
+      color: var(--teal);
+    }
   }
   .legal {
     color: #a99f91;
@@ -619,6 +782,23 @@ const circuits = [
     .log {
       gap: 1rem;
       padding-inline: 1rem;
+    }
+  }
+
+  /* A desktop zoomed to 400%: nothing pinned or floating over the text. */
+  @media (max-width: 40rem) and (max-height: 32rem) {
+    .cue {
+      display: none;
+    }
+    .stop {
+      height: auto;
+      min-height: 170vh;
+    }
+    .pinned {
+      position: static;
+      height: auto;
+      min-height: 100svh;
+      padding-block: 1.5rem;
     }
   }
 
@@ -667,7 +847,7 @@ const circuits = [
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .arrows::before {
+    :global(html:not([data-motion="off"])) .arrows::before {
       animation: march 900ms steps(5) infinite;
     }
     h1 img {

@@ -178,13 +178,20 @@ function buildStreaks(): LineSegments<BufferGeometry, LineBasicMaterial> {
 }
 
 /** Throws when WebGL is unavailable; the page keeps its CSS sky in that case. */
-export function startWorld(
+export async function startWorld(
   canvas: HTMLCanvasElement,
   lock: HTMLElement,
   destination: HTMLElement
 ) {
   const renderer = new WebGLRenderer({ antialias: false, canvas });
+  // Reading the logs back waits for each shader, undoing compileAsync below.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  // Cached here while the GPU is idle; asked for mid-frame, it waits for the shaders.
+  renderer.capabilities.getMaxAnisotropy();
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /** Reduced motion, or paused from the footer. */
+  const still = () =>
+    calm.matches || document.documentElement.dataset.motion === "off";
   const scene = new Scene();
   scene.fog = new Fog("#3a0f22", 40, 250);
   const camera = new PerspectiveCamera(50, 1, 0.1, 900);
@@ -421,7 +428,6 @@ export function startWorld(
   let gallop = 0;
   /** Seconds since the rider was last clicked. */
   let sinceLeap = Number.POSITIVE_INFINITY;
-  let last = performance.now();
 
   /** Segments between his hand and the giant, or all of them with no target. */
   function laserReach(unit: number): number {
@@ -443,7 +449,7 @@ export function startWorld(
     const tail =
       held > 0 ? 0 : smoothstep(sinceLeap, 0.6, SHOT_SECONDS) * LASER.count;
     beam.visible = head > tail;
-    const pulse = calm.matches ? 0 : Math.floor(time * 24);
+    const pulse = still() ? 0 : Math.floor(time * 24);
     for (const [index, { core, segment }] of laser.entries()) {
       segment.visible = index >= tail && index < head;
       core.visible = MathUtils.euclideanModulo(index - pulse, 5) !== 0;
@@ -470,21 +476,21 @@ export function startWorld(
 
     const wasAirborne = sinceLeap < LEAP_SECONDS;
     sinceLeap += delta;
-    const airborne = sinceLeap < LEAP_SECONDS && !calm.matches;
+    const airborne = sinceLeap < LEAP_SECONDS && !still();
     if (airborne) {
       const leap = Math.sin((sinceLeap / LEAP_SECONDS) * Math.PI);
       rider.position.y += leap * LEAP_HEIGHT;
-    } else if (wasAirborne && !calm.matches) {
+    } else if (wasAirborne && !still()) {
       ground.uniforms.uShock.value.set(rider.position.x, z, 0, 1);
     }
-    if (!calm.matches) {
+    if (!still()) {
       gallop += delta * (13 + charge * 10);
     }
     const frame = Math.floor(gallop) % RIDER_FRAMES;
     riderTexture.offset.x = frame / RIDER_FRAMES;
     beam.position.set(LASER.x, LASER.y + RIDER_BOB[frame], 1);
 
-    dust.visible = rider.visible && !airborne && !calm.matches;
+    dust.visible = rider.visible && !airborne && !still();
     for (let i = 0; i < DUST; i++) {
       const seed = (i * 0.618) % 1;
       const age = (time * 1.4 + seed) % 1;
@@ -502,7 +508,7 @@ export function startWorld(
   }
 
   function placeMills(time: number, delta: number, flight: number) {
-    const spin = calm.matches ? 0 : delta * (0.7 + flight * 1.6);
+    const spin = still() ? 0 : delta * (0.7 + flight * 1.6);
     const travel = drift + progress * 70;
     for (const mill of mills) {
       const wrapped =
@@ -516,7 +522,7 @@ export function startWorld(
         0.4;
       const wakes = mill.clicked !== flight > 0.02;
       mill.awake = damp(mill.awake, wakes ? 1 : 0, 5, delta);
-      mill.setAwake(mill.awake, calm.matches ? 0 : time);
+      mill.setAwake(mill.awake, still() ? 0 : time);
       mill.blades.rotation.z -= spin;
     }
   }
@@ -534,8 +540,8 @@ export function startWorld(
     giant.group.rotation.z = -fall * 1.5;
     const wakes = giant.clicked !== progress > 0.16;
     giant.awake = damp(giant.awake, wakes ? 1 : 0, 5, delta);
-    giant.setAwake(giant.awake, calm.matches ? 0 : time);
-    giant.blades.rotation.z -= calm.matches ? 0 : delta * (1 + giant.awake);
+    giant.setAwake(giant.awake, still() ? 0 : time);
+    giant.blades.rotation.z -= still() ? 0 : delta * (1 + giant.awake);
     giant.group.visible = arrival > 0 && fall < 1;
   }
 
@@ -568,7 +574,7 @@ export function startWorld(
       SUN_Z - 1
     );
     sky.uniforms.uNight.value = night;
-    sky.uniforms.uTime.value = calm.matches ? 0 : time;
+    sky.uniforms.uTime.value = still() ? 0 : time;
     sky.uniforms.uDrift.value.set(travel * 0.25 + look.x * 5, look.y * 3);
     ground.uniforms.uSun.value.set(sunX, 66, SUN_Z);
     const { x: width, y: height } = sky.uniforms.uResolution.value;
@@ -597,7 +603,7 @@ export function startWorld(
     );
     year.rotation.set(
       -look.y * 0.18,
-      look.x * 0.4 + (calm.matches ? 0 : Math.sin(time * 0.6) * 0.08),
+      look.x * 0.4 + (still() ? 0 : Math.sin(time * 0.6) * 0.08),
       0
     );
   }
@@ -647,27 +653,30 @@ export function startWorld(
     lock.dataset.target = target.awake > 0.5 ? "gigante" : "molino";
   }
 
+  // Off the main thread: on a first visit this can take a second or more.
+  await renderer.compileAsync(scene, camera);
+  let last = performance.now();
   renderer.setAnimationLoop((now) => {
     const delta = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     const time = now / 1000;
     const target = scrollProgress();
     const previous = progress;
-    progress = calm.matches ? target : damp(progress, target, 5, delta);
+    progress = still() ? target : damp(progress, target, 5, delta);
     const speed = delta > 0 ? Math.abs(progress - previous) / delta : 0;
     look.x = damp(look.x, pointerActive ? pointer.x : 0, 4, delta);
     look.y = damp(look.y, pointerActive ? pointer.y : 0, 4, delta);
 
     const flight = smoothstep(progress, 0.5, 0.62);
     const night = smoothstep(progress, 0.74, 0.97);
-    if (!calm.matches) {
+    if (!still()) {
       drift += delta * 5 * (1 - flight);
     }
     const travel = drift + progress * 70;
     ground.uniforms.uTravel.value = travel;
 
     const run = clamp((progress - 0.5) / 0.48, 0, 1);
-    const sway = calm.matches ? 0 : 1;
+    const sway = still() ? 0 : 1;
     camera.position.set(
       look.x * 0.9 * sway,
       EYE_HEIGHT + look.y * 0.35 * sway,
@@ -681,7 +690,7 @@ export function startWorld(
       Math.round((camera.position.z - 148) / GROUND_STEP) * GROUND_STEP
     );
     horizon.position.set(0, -0.3, camera.position.z - 250);
-    ground.uniforms.uTime.value = calm.matches ? 0 : time;
+    ground.uniforms.uTime.value = still() ? 0 : time;
 
     const halfWidth = slope * camera.aspect * START_Z;
     placeRider(time, delta, halfWidth);
