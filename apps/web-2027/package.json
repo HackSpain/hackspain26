@@ -1,0 +1,31 @@
+{
+  "name": "web-2027",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4327",
+    "build": "astro build",
+    "check": "astro check --minimumFailingSeverity warning",
+    "lint": "oxlint -c oxlint.config.mjs --deny-warnings --report-unused-disable-directives-severity=error . && node ../../node_modules/ultracite/dist/index.js check --error-on-warnings",
+    "fix": "oxlint -c oxlint.config.mjs --fix . && node ../../node_modules/ultracite/dist/index.js fix"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^11.0.11",
+    "astro": "^7.3.4",
+    "botid": "^1.5.11",
+    "disposable-email-domains-js": "~1.26.0",
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@biomejs/biome": "2.4.12",
+    "@types/node": "^25.9.1",
+    "@types/three": "^0.185.3",
+    "typescript": "^6.0.3"
+  }
+}

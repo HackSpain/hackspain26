@@ -1,0 +1,49 @@
+---
+interface Props {
+  /** Seconds to wait before the first letter. */
+  delay?: number;
+  text: string;
+}
+
+const { delay = 0, text } = Astro.props;
+const words = text.split(" ");
+const starts = words.map(
+  (_, index) => words.slice(0, index).join(" ").length + (index > 0 ? 1 : 0)
+);
+---
+
+<span class="sr-only">{text}</span>
+<span class="typed" aria-hidden="true" style={`--delay: ${delay}s`}>
+  {words.map((word, index) => (
+      <>
+        <span class="word">
+          {[...word].map((letter, offset) => (
+            <span class="letter" style={`--i: ${starts[index] + offset}`}>
+              {letter}
+            </span>
+          ))}
+        </span>{" "}
+      </>
+    ))}
+</span>
+
+<style>
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .letter {
+      animation: type 1ms calc(var(--delay) + var(--i) * 38ms) both;
+    }
+    :global([data-typed="waiting"]) .letter {
+      opacity: 0;
+      animation: none;
+    }
+  }
+  @keyframes type {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

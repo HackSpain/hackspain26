@@ -1,0 +1,38 @@
+# build output
+dist/
+.agents/
+
+.vscode/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# environment variables
+.env*
+!.env.example
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+.vercel/
+
+# ai
+.claude
+.agents
+.cursor
+skills-lock.json
+/.swc
